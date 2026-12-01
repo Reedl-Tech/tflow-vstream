@@ -26,6 +26,10 @@ public:
 
     TFlowEnc *encoder;
 
+#if RTP_BUMP
+    int dbg_bump = 0;
+#endif
+
 private:
     
     int OpenUDP();
@@ -82,6 +86,7 @@ private:
 
     uint8_t payload_type;
     uint16_t enc_seq;           // TODO: Is it part of encoder?
+    int half_frame_rate_cnt;
 
     int addr_nok;
     struct sockaddr_in local_addr;

@@ -71,17 +71,27 @@ public:
 
     struct cfg_rtp_streamer {
         TFlowCtrl::tflow_cmd_field_t   head;
+#if RTP_BUMP
+        TFlowCtrl::tflow_cmd_field_t   bump_en;
+        TFlowCtrl::tflow_cmd_field_t   bump;
+#endif
         TFlowCtrl::tflow_cmd_field_t   src;
         TFlowCtrl::tflow_cmd_field_t   udp_local_addr;
         TFlowCtrl::tflow_cmd_field_t   udp_remote_addr;
         TFlowCtrl::tflow_cmd_field_t   v4l2_enc;
+        TFlowCtrl::tflow_cmd_field_t   half_frame_rate;
         TFlowCtrl::tflow_cmd_field_t   eomsg;
     } cmd_flds_cfg_rtp_streamer = {
         TFLOW_CMD_HEAD("RTP Streamer"),
-        .src             = { "rtp_src",         TFlowCtrl::CFT_NUM, 0, {.num = VIDEO_SRC_DIS }, &ui_rtp_video_src },
-        .udp_local_addr  = { "rtp_local_addr",  TFlowCtrl::CFT_STR, 0, {.str = strdup("0.0.0.0:21040")}, &ui_edit_local_addr},
+#if RTP_BUMP
+        .bump_en         = { "bump_en",         TFlowCtrl::CFT_NUM, 0, {.num = 0},                            &ui_switch_def},
+        .bump            = { "bump",            TFlowCtrl::CFT_NUM, 0, {.num = 0},                            &ui_butt_def  },
+#endif
+        .src             = { "rtp_src",         TFlowCtrl::CFT_NUM, 0, {.num = VIDEO_SRC_DIS },               &ui_rtp_video_src },
+        .udp_local_addr  = { "rtp_local_addr",  TFlowCtrl::CFT_STR, 0, {.str = strdup("0.0.0.0:21040")},      &ui_edit_local_addr },
         .udp_remote_addr = { "rtp_remote_addr", TFlowCtrl::CFT_STR, 0, {.str = strdup("192.168.2.10:21040")}, &ui_edit_remote_addr},
-        .v4l2_enc        = { "rtp_v4l2_enc",    TFlowCtrl::CFT_REF, 0, {.ref = &cmd_flds_cfg_v4l2_enc.head}, &ui_group_def},
+        .v4l2_enc        = { "rtp_v4l2_enc",    TFlowCtrl::CFT_REF, 0, {.ref = &cmd_flds_cfg_v4l2_enc.head},  &ui_group_def},
+        .half_frame_rate = { "half_frame_rate", TFlowCtrl::CFT_NUM, 0, {.num = 0 },                           &ui_switch_def },
         TFLOW_CMD_EOMSG
     };
 

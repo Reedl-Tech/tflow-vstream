@@ -397,6 +397,12 @@ void TFlowRTPVStreamer::onConfigValidate(json11::Json::object& j_out_params,
 
 int TFlowRTPVStreamer::onConfig()
 {
+#if RTP_BUMP
+    if (cfg->bump.flags & TFlowCtrl::FIELD_FLAG::CHANGED) {
+        dbg_bump = 1;
+    }
+#endif
+
     if (cfg->udp_local_addr.flags & TFlowCtrl::FIELD_FLAG::CHANGED ||
         cfg->udp_remote_addr.flags & TFlowCtrl::FIELD_FLAG::CHANGED) {
         sck_state_flag.v = Flag::FALL;
@@ -454,6 +460,7 @@ int TFlowRTPVStreamer::onConfig()
 
 void TFlowRTPVStreamer::onSrcGone(int src_id)
 {
+    memset(&in_frame_info, 0, sizeof(in_frame_info));
     stop();
 }
 
@@ -472,9 +479,29 @@ void TFlowRTPVStreamer::onFrame(int src_id, const TFlowBuf &buf_in)
 
     // TODO: Check received src_id vs configured source
 
-    if (encoder) {
-        encoder->onFrame(buf_in);
+    if (cfg->half_frame_rate.v.num == 0 || (half_frame_rate_cnt & 1) == 0) {
+        if (encoder) {
+#if RTP_BUMP
+
+            if (cfg->bump_en.v.num) {
+                if (dbg_bump) {
+                    dbg_bump = 0;
+                    double sum = 0;
+                    for (int i = 0; i < buf_in.length; i++) {
+                        sum += ((uint8_t*)buf_in.start)[i];
+                    }
+                    g_critical("=============== bump %f ======", sum);
+                    encoder->onFrame(buf_in);
+                }
+            }
+            else 
+#endif
+            {
+                encoder->onFrame(buf_in);
+            }
+        }
     }
+    half_frame_rate_cnt++;
 }
 
 TFlowRTPVStreamer::TFlowRTPVStreamer(
@@ -493,6 +520,8 @@ TFlowRTPVStreamer::TFlowRTPVStreamer(
     cfg = rtp_streamer_cfg;
     last_idle_check = 0;
     addr_nok = 1;
+
+    half_frame_rate_cnt = 0;
 }
 
 void TFlowRTPVStreamer::stop()
@@ -500,7 +529,6 @@ void TFlowRTPVStreamer::stop()
     if (encoder) {
         delete encoder;
         encoder = nullptr;
-        memset(&in_frame_info, 0, sizeof(in_frame_info));
     }
 }
 

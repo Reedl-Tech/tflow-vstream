@@ -320,6 +320,7 @@ int TFlowWsVStreamer::restart()
 
 void TFlowWsVStreamer::onSrcGone(int src_id)
 {
+    memset(&in_frame_info, 0, sizeof(in_frame_info));
     stop();
 }
 
@@ -409,7 +410,6 @@ void TFlowWsVStreamer::stop()
     if (encoder) {
         delete encoder;
         encoder = nullptr;
-        memset(&in_frame_info, 0, sizeof(in_frame_info));
     }
 }
 

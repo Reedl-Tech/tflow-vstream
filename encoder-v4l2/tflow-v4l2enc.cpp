@@ -648,6 +648,7 @@ int TFlowEnc::setInputFormat()
         enc_frame_fmt = V4L2_PIX_FMT_ABGR32;
         break;
     default:
+        g_critical("Unsupported video format 0x%08X", in_frame_info.format);
         assert(0);
     }
 
