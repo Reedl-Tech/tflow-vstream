@@ -426,7 +426,8 @@ int TFlowRTPVStreamer::onConfig()
         const char *srv_name = 
             (src == TFlowRTPStreamerUI::VIDEO_SRC_CAM0) ? "com.reedl.tflow.capture0.buf-server" :
             (src == TFlowRTPStreamerUI::VIDEO_SRC_CAM1) ? "com.reedl.tflow.capture1.buf-server" :
-            (src == TFlowRTPStreamerUI::VIDEO_SRC_PROC) ? "com.reedl.tflow.process.buf-server"  : nullptr;
+            (src == TFlowRTPStreamerUI::VIDEO_SRC_PROC) ? "com.reedl.tflow.process.buf-server"  :
+            (src == TFlowRTPStreamerUI::VIDEO_SRC_GST ) ? "com.reedl.tflow.capture_gst.buf-server"  : nullptr;
 
         if (srv_name) {
             buf_cli_in_stream = new TFlowBufCli(

@@ -45,9 +45,8 @@ private:
     void onSrcReady(int src_id, const struct frame_info& _in_frame_info);
     void onSrcGone(int src_id);
 
+    static int getFrameSize(const struct frame_info& _in_frame_info);
 
-    //int width;
-    //int height;
     long frame_size;
 
     GstBuffer* in_buffer;

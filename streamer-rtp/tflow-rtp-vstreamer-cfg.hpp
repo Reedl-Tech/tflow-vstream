@@ -13,7 +13,8 @@ public:
         VIDEO_SRC_CAM1  = 2,
         VIDEO_SRC_CAM01 = 3,
         VIDEO_SRC_PROC  = 4,
-        VIDEO_SRC_LAST  = 5,
+        VIDEO_SRC_GST   = 5,
+        VIDEO_SRC_LAST  = 6,
         VIDEO_SRC_NUM   = VIDEO_SRC_LAST + 1
     };
 
@@ -23,6 +24,7 @@ public:
         [VIDEO_SRC_CAM1 ] = "CAM 1",
         [VIDEO_SRC_CAM01] = "CAM 0+1",
         [VIDEO_SRC_PROC ] = "Process",
+        [VIDEO_SRC_GST  ] = "GStreamer",
         [VIDEO_SRC_LAST ] = nullptr 
     };
 

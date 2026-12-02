@@ -91,4 +91,4 @@ target_link_libraries(${PROJECT_NAME} PkgConfig::OTHERS)
 
 target_link_libraries(${PROJECT_NAME} -lrt)
 
-install(TARGETS tflow-vstream DESTINATION bin)
+install(TARGETS ${PROJECT_NAME} DESTINATION bin)

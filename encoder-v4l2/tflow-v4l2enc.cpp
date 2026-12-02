@@ -93,7 +93,7 @@ void TFlowEnc::EncThread()
             if (!((pollFds[0].revents & POLLIN) || (pollFds[0].revents & POLLRDNORM))) {
                 // Workaround for unknown behavior. See comment below on
                 // output buffer EAGAIN error.
-                g_critical("V4l2Driver: ! NOK ! %d", nok_cnt++);
+                // g_critical("V4l2Driver: ! NOK ! %d", nok_cnt++);
                 usleep(1*100);
                 continue;
             }
@@ -259,7 +259,6 @@ void TFlowEnc::EncThread()
             // flag is set. Actually it is not received. Probably it is IMX 
             // specific.
         }
-
     }
 
     // Deque all remaining input buffers if any
@@ -294,11 +293,8 @@ void TFlowEnc::fillBuffer(TFlowBuf& buf_enc, const TFlowBuf& buf_in)
     buf_enc.sequence = buf_in.sequence;
 
     if (in_frame_info.format == V4L2_PIX_FMT_NV12) {
-        // Streamer uses NV12 as an input format
-        g_critical("Enc: bad frame fmt 0x%04X", in_frame_info.format);
-        assert(0);
-        // ^^^ NV12 needs to be checked
-        // memcpy(buf_enc.start, data_buff, data_buff_len);
+        // Streamer uses NV12 as an input format. Typical frame from Capture_Gstreamer
+        memcpy(buf_enc.start, data_buff, data_buff_len);
     }
     else if (in_frame_info.format == V4L2_PIX_FMT_ABGR32) {
         memcpy(buf_enc.start, data_buff, data_buff_len);
@@ -641,6 +637,7 @@ int TFlowEnc::setInputFormat()
     uint32_t enc_frame_fmt;
 
     switch (in_frame_info.format) {
+    case V4L2_PIX_FMT_NV12:
     case V4L2_PIX_FMT_GREY:
         enc_frame_fmt = V4L2_PIX_FMT_NV12;
         break;

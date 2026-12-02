@@ -8,9 +8,9 @@
 #include <arpa/inet.h>
 #include <poll.h>
 
-#include <glib-unix.h>
+#include "json11.hpp"
 
-#include <json11.hpp>
+#include "tflow-glib.hpp"
 
 #include "encoder-v4l2/tflow-v4l2enc.hpp"
 #include "tflow-rtsp-vstreamer.hpp"
@@ -309,6 +309,7 @@ TFlowRTSPVStreamer::TFlowRTSPVStreamer(const TFlowRTSPStreamerCfg::cfg_rtsp_stre
     //       using videoconvert element, but GST HW encoder takes ~26% of CPU
     //       Also GST v4l2 seems not stable in our current dirty release (6.6.52)
 
+    pck_seq = 0;
     last_idle_check = 0;
 
     server = nullptr;
@@ -316,6 +317,14 @@ TFlowRTSPVStreamer::TFlowRTSPVStreamer(const TFlowRTSPStreamerCfg::cfg_rtsp_stre
     appsrc = nullptr;
     in_data_copy = nullptr;
     in_buffer = nullptr;
+    
+    sigid_need_data = -1;
+
+    encoder = nullptr;
+    buf_cli_in_stream = nullptr;
+
+    memset(&in_frame_info, 0, sizeof(in_frame_info));
+    frame_size = 0;
 }
 
 TFlowRTSPVStreamer::~TFlowRTSPVStreamer()
@@ -383,16 +392,20 @@ int TFlowRTSPVStreamer::onConfig()
     return 0;
 }
 
+int TFlowRTSPVStreamer::getFrameSize(const struct frame_info &in_frame_info)
+{
+   return (in_frame_info.width * in_frame_info.height *
+          ( ( in_frame_info.format == V4L2_PIX_FMT_GREY )   ?  8 :
+            ( in_frame_info.format == V4L2_PIX_FMT_BGR24 )  ? 24 :
+            ( in_frame_info.format == V4L2_PIX_FMT_ABGR32 ) ? 32 :
+            ( in_frame_info.format == V4L2_PIX_FMT_NV12 )   ? 12 : 0 ) ) / 8;
+}
+
+
 void TFlowRTSPVStreamer::onSrcReady(int src_id, const struct frame_info& _in_frame_info)
 {
     in_frame_info = _in_frame_info;
-
-    frame_size = (in_frame_info.width * in_frame_info.height *
-           ((in_frame_info.format == V4L2_PIX_FMT_GREY)   ?  8 :
-            (in_frame_info.format == V4L2_PIX_FMT_BGR24)  ? 24 :
-            (in_frame_info.format == V4L2_PIX_FMT_ABGR32) ? 32 :
-            (in_frame_info.format == V4L2_PIX_FMT_NV12)   ? 12 : 0)) / 8;
-
+    frame_size = getFrameSize(in_frame_info);
     restart();
 }
 
