@@ -273,65 +273,6 @@ int TFlowRTPVStreamer::onFrameEncoded(TFlowBuf &tflow_buf)
     return 0;
 }
 
-#if 0
-void TFlowRTPVStreamer::fillBuffer(TFlowBuf& buf_enc, const TFlowBuf& buf_in)
-{
-    const uint8_t* data_buff;
-    size_t data_buff_len;
-
-    data_buff = (uint8_t*)buf_in.start;
-    data_buff_len = buf_in.length;
-
-    // AV: Should be ommitted in case of AUX data become much bigger.
-    //     For ex. passing as an argument, as buf_in also holds copy of AUX data.
-    //     This excessive copy can be ommited.
-    memcpy(buf_enc.aux_data, buf_in.aux_data, buf_in.aux_data_len);
-    buf_enc.aux_data_len = buf_in.aux_data_len;
-
-    buf_enc.ts = buf_in.ts;
-    buf_enc.sequence = buf_in.sequence;
-    
-    if (in_frame_fmt == V4L2_PIX_FMT_NV12) {
-        // Streamer uses NV12 as an input format
-        g_critical("RTPVStreamer: bad frame fmt 0x%04X", in_frame_fmt);
-        assert(0);
-        // ^^^ NV12 needs to be converted to BGRA 
-        memcpy(buf_enc.start, data_buff, data_buff_len);
-    }
-    else if (in_frame_fmt == V4L2_PIX_FMT_ABGR32) {
-        memcpy(buf_enc.start, data_buff, data_buff_len);
-    }
-    else if (in_frame_fmt == V4L2_PIX_FMT_GREY) {
-        // Convert GREY to NV12. 
-        // Y += 16, U = 128, V = 128;
-        // Let's ignore proper conversion (Y+=16) for a while, just copy Y 
-        // component. UV component are not affected by GREY frame thus they can
-        // be prefilled upon buffer creation. See TFlowWsVStreamer::restart()
-        memcpy(buf_enc.start, data_buff, data_buff_len);
-    }
-}
-
-int TFlowRTPVStreamer::consumeBuffer(TFlowBuf& buf)
-{
-    // Application returns back our buffer for further processing.
-    // Upon encoding onFrameEncoded() callback will be triggered.
-    if (encoder) {
-        encoder->enqueueInputBuffer(buf);
-    }
-#if CODE_BROWSE
-    TFlowRTPVStreamer::onFrameEncoded(buf_idx);
-
-#endif
-    return 0;
-}
-
-TFlowBuf* TFlowRTPVStreamer::getFreeBuffer() 
-{
-    // Application requests buffer for feeding
-    return encoder ? encoder->getFreeInputBuffer() : nullptr;
-}
-#endif
-
 void TFlowRTPVStreamer::onIdle_no_ts()
 {
     // Called as a kick 
