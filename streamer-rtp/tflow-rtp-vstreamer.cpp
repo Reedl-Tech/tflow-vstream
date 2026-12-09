@@ -144,6 +144,9 @@ int TFlowRTPVStreamer::onFrameEncoded(TFlowBuf &tflow_buf)
    
     assert(tflow_buf.state == TFlowBuf::BUF_STATE_APP);
 
+    memset(&enc_iov, 0, sizeof(enc_iov));
+    memset(&enc_mh, 0, sizeof(enc_mh));
+
     // RTP timestamp is in 90kHz samples, thus convert v4l2 timestamp to this form
     uint32_t rtp_ts = (tflow_buf.v4l2_buf.timestamp.tv_sec * 1000000 +
         tflow_buf.v4l2_buf.timestamp.tv_usec) * 9 / 100;
@@ -519,10 +522,16 @@ TFlowRTPVStreamer::TFlowRTPVStreamer(
     last_send_ts.tv_sec = -999;
 
     cfg = rtp_streamer_cfg;
+
     last_idle_check = 0;
+    sck_fd = -1;
+    sck_state_flag.v = Flag::UNDEF;
     addr_nok = 1;
 
     half_frame_rate_cnt = 0;
+
+    memset(&local_addr, 0, sizeof(local_addr));
+    memset(&remote_addr, 0, sizeof(remote_addr));
 }
 
 void TFlowRTPVStreamer::stop()

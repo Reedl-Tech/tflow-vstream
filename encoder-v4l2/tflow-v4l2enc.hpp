@@ -59,8 +59,6 @@ public:
     struct frame_info in_frame_info;        // Streamer's input frame format may differs from the
                                             // Encoder's input format. Format conversion will be
                                             // performed on data buffer copy (see fillBuffer()).
-    //int width;
-    //int height;
     uint32_t in_enc_fmt;                    // May differs from input frame format. For instance
                                             // for input frame in Y8 format, encoder in format is NV12
                                             // Conversion performed in fillBuffer()
