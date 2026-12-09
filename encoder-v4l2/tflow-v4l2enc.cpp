@@ -93,7 +93,7 @@ void TFlowEnc::EncThread()
             if (!((pollFds[0].revents & POLLIN) || (pollFds[0].revents & POLLRDNORM))) {
                 // Workaround for unknown behavior. See comment below on
                 // output buffer EAGAIN error.
-                // g_critical("V4l2Driver: ! NOK ! %d", nok_cnt++);
+                //g_critical("V4l2Driver: ! NOK ! %d", nok_cnt++);
                 usleep(1*100);
                 continue;
             }
